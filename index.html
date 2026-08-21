@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shrehit Srivastava — Mount Ford Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #D4AF6A;
+    --gold-light: #F0D090;
+    --gold-pale: #FDF6E3;
+    --navy: #0B1426;
+    --navy-mid: #142040;
+    --navy-soft: #1E2E50;
+    --cream: #FEFCF5;
+    --text-light: #C8C4B8;
+    --accent-teal: #4ECDC4;
+    --accent-rose: #FF6B9D;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom Cursor ── */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s ease, width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.18s ease, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* ── Canvas Stars ── */
+  #starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+  /* ── Cinematic Vignette ── */
+  #vignette {
+    position: fixed; inset: 0; z-index: 50; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(2,5,12,0.55) 100%);
+  }
+
+  /* ── Film Grain ── */
+  #grain {
+    position: fixed; inset: 0; z-index: 51; pointer-events: none; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ── Scroll Progress Bar ── */
+  #progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 9999;
+    background: linear-gradient(90deg, #A8863A, var(--gold), #F0D090);
+    box-shadow: 0 0 12px rgba(212,175,106,0.6);
+  }
+
+  /* ── Music Player ── */
+  .music-player {
+    position: fixed; right: 22px; bottom: 22px; z-index: 300;
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 20px 8px 8px;
+    border-radius: 100px;
+    background: rgba(14,20,36,0.6);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(212,175,106,0.22);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+  }
+  .music-player:hover {
+    border-color: rgba(212,175,106,0.55);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    transform: translateY(-4px);
+  }
+  .music-toggle {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(150deg, #F0D090, #D4AF6A);
+    border: none; display: flex; align-items: center; justify-content: center;
+    color: #131a2c; font-size: 15px;
+    box-shadow: 0 4px 14px rgba(212,175,106,0.35);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .music-player:hover .music-toggle { transform: scale(1.1) rotate(-8deg); }
+  .music-toggle.playing { animation: musicPulse 1.6s ease-in-out infinite; }
+  @keyframes musicPulse {
+    0%,100% { box-shadow: 0 4px 14px rgba(212,175,106,0.35); }
+    50% { box-shadow: 0 4px 22px rgba(212,175,106,0.65); }
+  }
+  .music-info { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .music-title {
+    font-size: 11px; letter-spacing: 0.05em; color: var(--cream);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 150px; opacity: 0.88;
+  }
+  .music-bars { display: flex; align-items: flex-end; gap: 3px; height: 14px; }
+  .music-bars span {
+    width: 3px; min-height: 3px; border-radius: 2px;
+    background: linear-gradient(180deg, #F0D090, var(--gold));
+    transition: height 0.09s ease;
+  }
+
+  /* ── Glitter Container ── */
+  #glitter-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .glitter-dot {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold-light);
+    animation: glitterFall linear infinite;
+    opacity: 0;
+  }
+  @keyframes glitterFall {
+    0%   { transform: translateY(-20px) rotate(0deg) scale(0); opacity: 0; }
+    10%  { opacity: 1; transform: translateY(0) rotate(45deg) scale(1); }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(110vh) rotate(720deg) scale(0.3); opacity: 0; }
+  }
+
+  /* ── Sparkle Elements ── */
+  .sparkle {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: transparent;
+    pointer-events: none;
+    animation: sparkleAnim 1.5s ease-in-out infinite;
+  }
+  .sparkle::before, .sparkle::after {
+    content: '';
+    position: absolute;
+    background: var(--gold-light);
+    border-radius: 2px;
+  }
+  .sparkle::before { width: 100%; height: 2px; top: 50%; left: 0; transform: translateY(-50%); }
+  .sparkle::after  { width: 2px; height: 100%; left: 50%; top: 0; transform: translateX(-50%); }
+  @keyframes sparkleAnim {
+    0%,100% { transform: scale(0) rotate(0deg); opacity: 0; }
+    50%      { transform: scale(1) rotate(45deg); opacity: 1; }
+  }
+
+  /* ── Main Layout ── */
+  .page { position: relative; z-index: 2; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+  }
+  .orb-parallax {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+    will-change: transform;
+  }
+  .hero-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    perspective: 1200px;
+    transition: transform 0.1s ease-out;
+    will-change: transform;
+  }
+  .orb1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(212,175,106,0.18) 0%, transparent 70%); top: -100px; left: -100px; animation: orbFloat1 12s ease-in-out infinite; }
+  .orb2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(78,205,196,0.12) 0%, transparent 70%); bottom: -80px; right: -80px; animation: orbFloat2 10s ease-in-out infinite; }
+  .orb3 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,107,157,0.10) 0%, transparent 70%); top: 40%; left: 10%; animation: orbFloat3 14s ease-in-out infinite; }
+  @keyframes orbFloat1 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(40px,30px); } }
+  @keyframes orbFloat2 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-30px,-40px); } }
+  @keyframes orbFloat3 { 0%,100% { transform: translate(0,0); } 50% { transform: translate(20px,-20px); } }
+
+  .school-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid rgba(212,175,106,0.35);
+    background: rgba(212,175,106,0.06);
+    padding: 8px 22px;
+    border-radius: 100px;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2.5rem;
+    animation: fadeSlideDown 0.9s ease both;
+    backdrop-filter: blur(10px);
+  }
+  .school-badge .dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 2s ease infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+  .avatar-ring {
+    position: relative;
+    width: 180px; height: 180px;
+    margin: 0 auto 2.5rem;
+    animation: fadeSlideDown 1.1s 0.1s ease both;
+    perspective: 700px;
+    transition: transform 0.1s ease-out;
+  }
+  /* Outer conic-gradient orbit ring (masked to a thin border) */
+  .avatar-ring-outer {
+    position: absolute; inset: -24px; border-radius: 50%;
+    background: conic-gradient(from 0deg,
+      rgba(212,175,106,0) 0%, rgba(212,175,106,.9) 25%,
+      var(--accent-teal) 50%, var(--accent-rose) 75%, rgba(212,175,106,0) 100%) border-box;
+    animation: ringOrbit 4s linear infinite;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out; mask-composite: exclude;
+    padding: 2px;
+  }
+  /* Inner thin ring orbiting the opposite way */
+  .avatar-ring-mid {
+    position: absolute; inset: -10px; border-radius: 50%;
+    border: 1px solid rgba(212,175,106,0.28);
+    animation: ringOrbit 8s linear infinite reverse;
+  }
+  @keyframes ringOrbit { to { transform: rotate(360deg); } }
+
+  /* Float layer (translateY) is separate from the spin layer (rotateY) so the
+     two motions compose instead of fighting over the same transform property */
+  .avatar-float {
+    width: 100%; height: 100%;
+    animation: avatarFloat 6s ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+  @keyframes avatarFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  .avatar-3d {
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    animation: avatarSpin 20s linear infinite;
+  }
+  @keyframes avatarSpin { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+
+  .avatar-sphere {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(212,175,106,0.22) 0%, #0B1426 70%);
+    border: 1px solid rgba(212,175,106,0.28);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 60px rgba(212,175,106,0.75), 0 0 120px rgba(212,175,106,0.3);
+    box-shadow:
+      inset 0 0 60px rgba(212,175,106,0.12),
+      0 0 80px rgba(212,175,106,0.18),
+      0 0 160px rgba(212,175,106,0.08);
+    position: relative; overflow: hidden;
+    backface-visibility: hidden;
+  }
+  .avatar-sphere::after {
+    content: '';
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(ellipse at 30% 25%, rgba(255,255,255,0.18) 0%, transparent 50%);
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    letter-spacing: -0.02em;
+    animation: fadeSlideUp 1s 0.2s ease both;
+  }
+  .hero-name span.gold { color: var(--gold); }
+  .hero-name span.italic { font-style: italic; font-weight: 700; color: rgba(255,255,255,0.85); }
+
+  /* Cinematic glitch flicker — brief RGB-split pulse every few seconds */
+  .glitch { position: relative; display: inline-block; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0; width: 100%;
+    font-style: italic; font-weight: 700;
+    pointer-events: none;
+  }
+  .glitch::before {
+    color: var(--accent-teal);
+    opacity: 0.75;
+    animation: glitch1 4.5s infinite;
+    clip-path: polygon(0 0,100% 0,100% 35%,0 35%);
+    transform: translateX(-2px);
+  }
+  .glitch::after {
+    color: var(--accent-rose);
+    opacity: 0.75;
+    animation: glitch2 4.5s infinite;
+    clip-path: polygon(0 65%,100% 65%,100% 100%,0 100%);
+    transform: translateX(2px);
+  }
+  @keyframes glitch1 {
+    0%,90%,100% { transform: translateX(-2px) skewX(0deg); }
+    92% { transform: translateX(4px) skewX(-2deg); }
+    94% { transform: translateX(-4px) skewX(2deg); }
+    96% { transform: translateX(2px) skewX(-1deg); }
+  }
+  @keyframes glitch2 {
+    0%,88%,100% { transform: translateX(2px) skewX(0deg); }
+    90% { transform: translateX(-5px) skewX(3deg); }
+    93% { transform: translateX(5px) skewX(-2deg); }
+    96% { transform: translateX(-2px) skewX(1deg); }
+  }
+
+  .hero-sub {
+    margin-top: 1rem;
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    color: var(--text-light);
+    text-align: center;
+    letter-spacing: 0.04em;
+    animation: fadeSlideUp 1s 0.35s ease both;
+  }
+
+  .hero-tags {
+    margin-top: 2rem;
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;
+    animation: fadeSlideUp 1s 0.5s ease both;
+  }
+  .tag {
+    padding: 7px 18px;
+    border-radius: 100px;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    border: 1px solid;
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+  .tag:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .tag-gold   { border-color: rgba(212,175,106,0.5); color: var(--gold); background: rgba(212,175,106,0.08); }
+  .tag-teal   { border-color: rgba(78,205,196,0.4);  color: var(--accent-teal); background: rgba(78,205,196,0.08); }
+  .tag-rose   { border-color: rgba(255,107,157,0.4); color: var(--accent-rose); background: rgba(255,107,157,0.08); }
+
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    animation: fadeSlideUp 1s 0.9s ease both, bounce 2s 2s ease infinite;
+    color: var(--text-light); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+  }
+  .scroll-hint .line {
+    width: 1px; height: 50px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    animation: linePulse 2s ease infinite;
+  }
+  @keyframes linePulse { 0%,100% { height: 50px; opacity: 0.5; } 50% { height: 70px; opacity: 1; } }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+
+  /* ── Section Common ── */
+  section { padding: 7rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    display: flex; align-items: center; gap: 14px;
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1rem;
+    opacity: 0; transform: translateY(20px);
+    transition: all 0.7s ease;
+  }
+  .section-label.visible { opacity: 1; transform: translateY(0); }
+  .section-label::before { content: ''; flex: 0 0 40px; height: 1px; background: var(--gold); }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+    opacity: 0; transform: translateY(30px);
+    transition: all 0.8s 0.1s ease;
+  }
+  .section-title.visible { opacity: 1; transform: translateY(0); }
+  .section-title em { font-style: italic; color: var(--gold); }
+
+  /* ── ABOUT SECTION ── */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem;
+    align-items: center; margin-top: 4rem;
+  }
+  @media(max-width:768px) { .about-grid { grid-template-columns: 1fr; gap: 2.5rem; } }
+
+  .about-text p {
+    font-size: 1.1rem; line-height: 1.85;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 1.5rem;
+    opacity: 0; transform: translateX(-20px);
+    transition: all 0.8s ease;
+  }
+  .about-text p.visible { opacity: 1; transform: translateX(0); }
+
+  .info-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    perspective: 1000px;
+  }
+  .info-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(212,175,106,0.15);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    transition: all 0.4s ease;
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease, background 0.3s, border-color 0.3s, box-shadow 0.3s;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .info-card.visible { opacity: 1; transform: translateY(0); }
+  .info-card:hover {
+    background: rgba(212,175,106,0.07);
+    border-color: rgba(212,175,106,0.4);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(212,175,106,0.2);
+  }
+  .info-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .info-card:hover::before { opacity: 1; }
+  .info-card::after {
+    content: '';
+    position: absolute; inset: 0; border-radius: 16px;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(212,175,106,0.14), transparent 70%);
+    opacity: 0; transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .info-card:hover::after { opacity: 1; }
+  .info-card .icon { font-size: 22px; margin-bottom: 10px; transform: translateZ(30px); transition: transform 0.3s; }
+  .info-card .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 6px; transform: translateZ(20px); }
+  .info-card .value { font-size: 15px; font-weight: 500; color: var(--cream); transform: translateZ(20px); }
+
+  /* ── STATS ── */
+  .stats-section {
+    background: rgba(212,175,106,0.04);
+    border-top: 1px solid rgba(212,175,106,0.1);
+    border-bottom: 1px solid rgba(212,175,106,0.1);
+    padding: 5rem 2rem;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem;
+    max-width: 1100px; margin: 0 auto;
+  }
+  @media(max-width:768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .stat-item {
+    text-align: center;
+    opacity: 0; transform: translateY(25px);
+    transition: all 0.7s ease;
+  }
+  .stat-item.visible { opacity: 1; transform: translateY(0); }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(212,175,106,0.4);
+  }
+  .stat-label { font-size: 13px; color: var(--text-light); letter-spacing: 0.1em; margin-top: 8px; }
+
+  /* ── ACHIEVEMENTS ── */
+  .achievements-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 24px;
+    margin-top: 4rem;
+    perspective: 1200px;
+  }
+  @media(max-width:900px) { .achievements-grid { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:600px) { .achievements-grid { grid-template-columns: 1fr; } }
+
+  .achievement-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative; overflow: hidden;
+    transition: all 0.4s ease;
+    opacity: 0; transform: translateY(30px);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .achievement-card.visible { opacity: 1; transform: translateY(0); }
+  .achievement-card:hover {
+    border-color: rgba(212,175,106,0.3);
+    background: rgba(212,175,106,0.05);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+  .achievement-card::before {
+    content: '';
+    position: absolute; inset: 0; border-radius: 20px;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(212,175,106,0.12), transparent 70%);
+    opacity: 0; transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .achievement-card:hover::before { opacity: 1; }
+  .achievement-card .glow-orb {
+    position: absolute;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    top: -40px; right: -40px;
+    opacity: 0.15;
+    filter: blur(30px);
+    transition: opacity 0.4s;
+  }
+  .achievement-card:hover .glow-orb { opacity: 0.3; }
+  .achievement-card .card-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin-bottom: 1.25rem;
+    position: relative;
+    transform: translateZ(35px);
+    transition: transform 0.3s;
+  }
+  .achievement-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem; font-weight: 600;
+    margin-bottom: 0.6rem; line-height: 1.3;
+    transform: translateZ(20px);
+  }
+  .achievement-card p {
+    font-size: 13.5px; line-height: 1.7;
+    color: rgba(255,255,255,0.55);
+    transform: translateZ(15px);
+  }
+  .achievement-card .badge {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    transform: translateZ(20px);
+  }
+
+  /* card colour themes */
+  .card-gold  .card-icon  { background: rgba(212,175,106,0.15); }
+  .card-gold  .glow-orb  { background: var(--gold); }
+  .card-gold  h3         { color: var(--gold-light); }
+  .card-gold  .badge     { background: rgba(212,175,106,0.15); color: var(--gold); border: 1px solid rgba(212,175,106,0.3); }
+
+  .card-teal .card-icon  { background: rgba(78,205,196,0.15); }
+  .card-teal .glow-orb   { background: var(--accent-teal); }
+  .card-teal h3          { color: #7EEDE8; }
+  .card-teal .badge      { background: rgba(78,205,196,0.12); color: var(--accent-teal); border: 1px solid rgba(78,205,196,0.3); }
+
+  .card-rose .card-icon  { background: rgba(255,107,157,0.15); }
+  .card-rose .glow-orb   { background: var(--accent-rose); }
+  .card-rose h3          { color: #FF9EC5; }
+  .card-rose .badge      { background: rgba(255,107,157,0.12); color: var(--accent-rose); border: 1px solid rgba(255,107,157,0.3); }
+
+  .card-purple .card-icon { background: rgba(167,119,227,0.15); }
+  .card-purple .glow-orb  { background: #A777E3; }
+  .card-purple h3         { color: #C9A5F0; }
+  .card-purple .badge     { background: rgba(167,119,227,0.12); color: #C9A5F0; border: 1px solid rgba(167,119,227,0.3); }
+
+  .card-blue .card-icon  { background: rgba(100,180,255,0.15); }
+  .card-blue .glow-orb   { background: #64B4FF; }
+  .card-blue h3          { color: #9DCFFF; }
+  .card-blue .badge      { background: rgba(100,180,255,0.12); color: #9DCFFF; border: 1px solid rgba(100,180,255,0.3); }
+
+  .card-green .card-icon { background: rgba(80,220,120,0.15); }
+  .card-green .glow-orb  { background: #50DC78; }
+  .card-green h3         { color: #90E8A8; }
+  .card-green .badge     { background: rgba(80,220,120,0.12); color: #90E8A8; border: 1px solid rgba(80,220,120,0.3); }
+
+  /* ── SUBJECTS / RADAR ── */
+  .subjects-section { padding: 7rem 2rem; }
+  .subjects-inner {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 5rem;
+    align-items: center; margin-top: 4rem;
+  }
+  @media(max-width:900px) { .subjects-inner { grid-template-columns: 1fr; } }
+
+  .subject-bars { display: flex; flex-direction: column; gap: 20px; }
+  .subject-bar-item { opacity: 0; transform: translateX(-20px); transition: all 0.7s ease; }
+  .subject-bar-item.visible { opacity: 1; transform: translateX(0); }
+  .subject-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 13px; margin-bottom: 8px;
+    color: rgba(255,255,255,0.8);
+  }
+  .subject-bar-label .pct { color: var(--gold); font-weight: 500; }
+  .bar-track {
+    height: 6px; background: rgba(255,255,255,0.07);
+    border-radius: 100px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 100px;
+    width: 0;
+    transition: width 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── HOBBIES ── */
+  .hobbies-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+    margin-top: 3.5rem;
+    perspective: 900px;
+  }
+  @media(max-width:900px) { .hobbies-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media(max-width:560px) { .hobbies-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .hobby-pill {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 32px 16px 24px;
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border: 1px solid rgba(255,255,255,0.09);
+    font-size: 13px;
+    letter-spacing: 0.03em;
+    text-align: center;
+    color: rgba(255,255,255,0.75);
+    cursor: default;
+    overflow: hidden;
+    opacity: 0; transform: translateY(18px) scale(0.94);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16,1,0.3,1), background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .hobby-pill::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--mx,50%) var(--my,0%), rgba(212,175,106,0.16) 0%, transparent 65%);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .hobby-pill.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .hobby-pill:hover {
+    background: linear-gradient(160deg, rgba(212,175,106,0.1), rgba(255,255,255,0.02));
+    border-color: rgba(212,175,106,0.45);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.35), 0 0 0 1px rgba(212,175,106,0.08) inset;
+    color: var(--cream);
+  }
+  .hobby-pill:hover::before { opacity: 1; }
+  .hobby-pill .icon {
+    position: relative; z-index: 1;
+    font-size: 28px;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35));
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    transform: translateZ(25px);
+  }
+  .hobby-pill:hover .icon { transform: translateZ(40px) scale(1.18); }
+  .hobby-pill span:last-child { position: relative; z-index: 1; transform: translateZ(15px); }
+
+  /* ── QUOTE SECTION ── */
+  .quote-section {
+    padding: 6rem 2rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .quote-section::before {
+    content: '"';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%) translateY(-40%);
+    font-family: 'Playfair Display', serif;
+    font-size: 20rem; font-weight: 900;
+    color: rgba(212,175,106,0.05);
+    line-height: 1; pointer-events: none;
+    user-select: none;
+  }
+  .quote-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 3.5vw, 2.5rem);
+    font-style: italic;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.85);
+    max-width: 700px; margin: 0 auto 1.5rem;
+    opacity: 0; transform: translateY(20px);
+    transition: all 0.9s ease;
+  }
+  .quote-text.visible { opacity: 1; transform: translateY(0); }
+  .quote-author {
+    font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0; transition: all 0.9s 0.3s ease;
+  }
+  .quote-author.visible { opacity: 1; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 2rem;
+    text-align: center;
+    border-top: 1px solid rgba(212,175,106,0.1);
+    position: relative;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  .footer-sub { font-size: 12px; color: var(--text-light); letter-spacing: 0.1em; }
+  .footer-line {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 1.5rem auto;
+  }
+
+  /* ── Floating particles ── */
+  .float-particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    z-index: 1;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.7; transform: translateY(90vh) scale(1); }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(0.5); opacity: 0; }
+  }
+
+  /* ── Shared reveal animations ── */
+  @keyframes fadeSlideDown { from { opacity:0; transform:translateY(-24px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeSlideUp   { from { opacity:0; transform:translateY(24px);  } to { opacity:1; transform:translateY(0); } }
+
+  /* ── Divider ── */
+  .gold-divider {
+    width: 100%; max-width: 1100px; margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,175,106,0.3) 30%, rgba(212,175,106,0.3) 70%, transparent);
+  }
+
+  /* ── Radar SVG chart ── */
+  .radar-wrap { position: relative; width: 100%; max-width: 340px; margin: 0 auto; }
+  .radar-wrap svg { width: 100%; height: auto; }
+
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+<div id="progress-bar"></div>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="glitter-layer"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<div class="music-player" id="music-player" title="Play background music">
+  <input type="file" id="bgm-file" accept="audio/*" hidden>
+  <audio id="bgm-audio" src="song.mp3" loop preload="auto"></audio>
+  <button class="music-toggle" id="bgm-toggle" type="button" aria-label="Play music">♪</button>
+  <div class="music-info">
+    <div class="music-title" id="music-title">Loading…</div>
+    <div class="music-bars" id="music-bars">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero">
+    <div class="orb-parallax" id="orbP1"><div class="hero-orb orb1"></div></div>
+    <div class="orb-parallax" id="orbP2"><div class="hero-orb orb2"></div></div>
+    <div class="orb-parallax" id="orbP3"><div class="hero-orb orb3"></div></div>
+
+    <!-- Sparkles scattered in hero -->
+    <span class="sparkle" style="top:15%;left:12%;animation-delay:0s;"></span>
+    <span class="sparkle" style="top:25%;right:18%;animation-delay:0.4s;"></span>
+    <span class="sparkle" style="top:70%;left:8%;animation-delay:0.8s;"></span>
+    <span class="sparkle" style="top:60%;right:10%;animation-delay:1.2s;"></span>
+    <span class="sparkle" style="top:40%;left:5%;animation-delay:0.6s;"></span>
+    <span class="sparkle" style="bottom:20%;right:15%;animation-delay:1.0s;"></span>
+
+    <div class="hero-content" id="hero-content">
+      <div class="school-badge">
+        <span class="dot"></span>
+        Mount Ford Academy
+        <span class="dot"></span>
+      </div>
+
+      <div class="avatar-ring" id="avatar-ring">
+        <div class="avatar-ring-outer"></div>
+        <div class="avatar-ring-mid"></div>
+        <div class="avatar-float">
+          <div class="avatar-3d">
+            <div class="avatar-sphere">S</div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="hero-name">
+        <span class="italic glitch" data-text="Shrehit">Shrehit</span><br>
+        <span class="gold">Srivastava</span>
+      </h1>
+
+      <p class="hero-sub">Class IV · Section C &nbsp;·&nbsp; Roll No. 12 &nbsp;·&nbsp; Academic Year 2026–27</p>
+
+      <div class="hero-tags">
+        <span class="tag tag-gold">⭐ Star Student</span>
+        <span class="tag tag-teal">📚 Avid Reader</span>
+        <span class="tag tag-rose">🎨 Creative Mind</span>
+        <span class="tag tag-gold">🏆 Quiz Champion</span>
+        <span class="tag tag-teal">🌱 Future Leader</span>
+      </div>
+
+      <div class="scroll-hint">
+        <div class="line"></div>
+        <span>Scroll to explore</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ ABOUT ══════════ -->
+  <section>
+    <div class="container">
+      <div class="section-label" id="lbl-about">About the Student</div>
+      <h2 class="section-title" id="ttl-about">A <em>brilliant mind</em><br>in the making</h2>
+      <div class="about-grid">
+        <div class="about-text">
+          <p id="p1">Shrehit Srivastava is an exceptional student of Class IV – Section C at Mount Ford Academy, known for his infectious curiosity, warm personality, and outstanding dedication to academics and co-curricular activities.</p>
+          <p id="p2">With a natural aptitude for Mathematics and Science, Shrehit consistently demonstrates analytical thinking beyond his years. His teachers describe him as a "born problem-solver" with an incredible ability to connect ideas creatively.</p>
+          <p id="p3">Beyond the classroom, Shrehit is celebrated for his sportsmanship, leadership in group activities, and his passion for storytelling — qualities that make him a truly holistic student and a joy to teach.</p>
+        </div>
+        <div class="info-cards">
+          <div class="info-card" id="ic1">
+            <div class="icon">🏫</div>
+            <div class="label">School</div>
+            <div class="value">Mount Ford Academy</div>
+          </div>
+          <div class="info-card" id="ic2">
+            <div class="icon">📖</div>
+            <div class="label">Class & Section</div>
+            <div class="value">Class IV — C</div>
+          </div>
+          <div class="info-card" id="ic3">
+            <div class="icon">🌟</div>
+            <div class="label">Academic Year</div>
+            <div class="value">2026 – 2027</div>
+          </div>
+          <div class="info-card" id="ic4">
+            <div class="icon">🎖️</div>
+            <div class="label">House</div>
+            <div class="value">Tokyo Yellow</div>
+          </div>
+          <div class="info-card" id="ic5">
+            <div class="icon">📍</div>
+            <div class="label">City</div>
+            <div class="value">Dehradun, India</div>
+          </div>
+          <div class="info-card" id="ic6">
+            <div class="icon">🏅</div>
+            <div class="label">Overall Grade</div>
+            <div class="value">A+ Distinction</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gold-divider"></div>
+
+  <!-- ══════════ STATS ══════════ -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item" id="st1">
+        <div class="stat-num" data-target="98">0</div>
+        <div class="stat-label">Academic Score %</div>
+      </div>
+      <div class="stat-item" id="st2">
+        <div class="stat-num" data-target="12">0</div>
+        <div class="stat-label">Awards Won</div>
+      </div>
+      <div class="stat-item" id="st3">
+        <div class="stat-num" data-target="6">0</div>
+        <div class="stat-label">Subjects Studied</div>
+      </div>
+      <div class="stat-item" id="st4">
+        <div class="stat-num" data-target="100">0</div>
+        <div class="stat-label">Attendance %</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ACHIEVEMENTS ══════════ -->
+  <section>
+    <div class="container">
+      <div class="section-label" id="lbl-ach">Recognition & Milestones</div>
+      <h2 class="section-title" id="ttl-ach">Shining <em>achievements</em><br>across every field</h2>
+      <div class="achievements-grid">
+
+        <div class="achievement-card card-gold" id="ach1">
+          <div class="glow-orb"></div>
+          <div class="card-icon">🏆</div>
+          <h3>Class Topper</h3>
+          <p>Ranked 1st in class across all major subjects with an aggregate of 98% in the annual examinations 2026–27.</p>
+          <span class="badge">Academics</span>
+        </div>
+
+        <div class="achievement-card card-teal" id="ach2">
+          <div class="glow-orb"></div>
+          <div class="card-icon">🧠</div>
+          <h3>Quiz Bowl Champion</h3>
+          <p>Won the inter-school General Knowledge Quiz Championship, beating 14 schools with lightning-fast recall.</p>
+          <span class="badge">Competition</span>
+        </div>
+
+        <div class="achievement-card card-rose" id="ach3">
+          <div class="glow-orb"></div>
+          <div class="card-icon">🎨</div>
+          <h3>Art & Craft Winner</h3>
+          <p>1st prize in the Annual Art Exhibition for a stunning paper-craft diorama of ancient Indian architecture.</p>
+          <span class="badge">Creative Arts</span>
+        </div>
+
+        <div class="achievement-card card-purple" id="ach4">
+          <div class="glow-orb"></div>
+          <div class="card-icon">🎤</div>
+          <h3>Best Speaker</h3>
+          <p>Awarded Best Elocutionist at the Junior Debate & Public Speaking event held on Republic Day 2025.</p>
+          <span class="badge">Communication</span>
+        </div>
+
+        <div class="achievement-card card-blue" id="ach5">
+          <div class="glow-orb"></div>
+          <div class="card-icon">⚽</div>
+          <h3>Sports Day Star</h3>
+          <p>Gold medalist in 100m sprint & the relay race team captain. Fastest junior runner of the academic year.</p>
+          <span class="badge">Athletics</span>
+        </div>
+
+        <div class="achievement-card card-green" id="ach6">
+          <div class="glow-orb"></div>
+          <div class="card-icon">📖</div>
+          <h3>Reading Marathon</h3>
+          <p>Completed the school's reading marathon — 50 books in one semester — earning the Diamond Reader badge.</p>
+          <span class="badge">Literacy</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="gold-divider"></div>
+
+  <!-- ══════════ SUBJECTS ══════════ -->
+  <section class="subjects-section">
+    <div class="container">
+      <div class="section-label" id="lbl-sub">Academic Performance</div>
+      <h2 class="section-title" id="ttl-sub">Subject <em>mastery</em><br>at a glance</h2>
+      <div class="subjects-inner">
+        <div class="subject-bars">
+
+          <div class="subject-bar-item" id="sb1">
+            <div class="subject-bar-label"><span>Mathematics</span><span class="pct">99%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#D4AF6A,#F0D090);" data-width="99"></div></div>
+          </div>
+
+          <div class="subject-bar-item" id="sb2">
+            <div class="subject-bar-label"><span>English</span><span class="pct">97%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#4ECDC4,#7EEDE8);" data-width="97"></div></div>
+          </div>
+
+          <div class="subject-bar-item" id="sb3">
+            <div class="subject-bar-label"><span>Environmental Science</span><span class="pct">96%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#50DC78,#90E8A8);" data-width="96"></div></div>
+          </div>
+
+          <div class="subject-bar-item" id="sb4">
+            <div class="subject-bar-label"><span>Hindi</span><span class="pct">95%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#FF6B9D,#FF9EC5);" data-width="95"></div></div>
+          </div>
+
+          <div class="subject-bar-item" id="sb5">
+            <div class="subject-bar-label"><span>General Knowledge</span><span class="pct">100%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#A777E3,#C9A5F0);" data-width="100"></div></div>
+          </div>
+
+          <div class="subject-bar-item" id="sb6">
+            <div class="subject-bar-label"><span>Computer Science</span><span class="pct">98%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(90deg,#64B4FF,#9DCFFF);" data-width="98"></div></div>
+          </div>
+
+        </div>
+
+        <!-- Radar / Hexagon Chart -->
+        <div class="radar-wrap" id="radar-wrap" style="opacity:0;transition:opacity 0.9s ease;">
+          <svg viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="rg" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#D4AF6A" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#D4AF6A" stop-opacity="0.05"/>
+              </radialGradient>
+            </defs>
+            <!-- Grid -->
+            <g id="radar-grid"></g>
+            <!-- Axes labels -->
+            <g id="radar-labels" font-family="'DM Sans',sans-serif" font-size="11" fill="rgba(255,255,255,0.55)" text-anchor="middle"></g>
+            <!-- Data area -->
+            <polygon id="radar-data" fill="url(#rg)" stroke="#D4AF6A" stroke-width="1.5" opacity="0"/>
+            <!-- Dots -->
+            <g id="radar-dots"></g>
+            <!-- Center decoration -->
+            <circle cx="170" cy="170" r="4" fill="#D4AF6A" opacity="0.6"/>
+          </svg>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ HOBBIES ══════════ -->
+  <section>
+    <div class="container">
+      <div class="section-label" id="lbl-hob">Beyond the Classroom</div>
+      <h2 class="section-title" id="ttl-hob">Passions &amp; <em>hobbies</em></h2>
+      <div class="hobbies-grid" id="hobbies-grid"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ QUOTE ══════════ -->
+  <section class="quote-section">
+    <p class="quote-text" id="q-text">
+      "Learning is not attained by chance. It must be sought with ardour and attended to with diligence."
+    </p>
+    <div class="quote-author" id="q-auth">— Abigail Adams &nbsp;·&nbsp; Favourite Quote of Shrehit</div>
+  </section>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer>
+    <div class="footer-logo">Mount Ford Academy</div>
+    <div class="footer-line"></div>
+    <div class="footer-sub">Shrehit Srivastava · Class IV · Section C · Academic Year 2026–27</div>
+    <div class="footer-sub" style="margin-top:0.5rem;opacity:0.5;">Excellence · Integrity · Innovation</div>
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ─────────── CURSOR ─────────── */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function animRing(){
+  rx += (mx-rx)*0.12; ry += (my-ry)*0.12;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a,button,.tag,.hobby-pill,.info-card,.achievement-card,.music-player').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.style.transform='translate(-50%,-50%) scale(2)'; cur.style.background='#F0D090'; });
+  el.addEventListener('mouseleave',()=>{ cur.style.transform='translate(-50%,-50%) scale(1)'; cur.style.background='var(--gold)'; });
+});
+
+/* ─────────── 3D TILT ON CARDS ─────────── */
+function addTilt(el, { max=9, lift=-8, scale=1.03 } = {}){
+  el.addEventListener('mousemove', e=>{
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;   // 0..1
+    const py = (e.clientY - rect.top) / rect.height;    // 0..1
+    const ry = (px - 0.5) * max * 2;   // rotateY
+    const rx = (0.5 - py) * max * 2;   // rotateX
+    el.style.transition = 'transform 0.08s ease-out';
+    el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(${lift}px) scale(${scale})`;
+    el.style.setProperty('--mx', (px*100)+'%');
+    el.style.setProperty('--my', (py*100)+'%');
+  });
+  el.addEventListener('mouseleave', ()=>{
+    el.style.transition = 'transform 0.6s cubic-bezier(0.16,1,0.3,1)';
+    el.style.transform = '';
+  });
+}
+document.querySelectorAll('.info-card, .achievement-card, .hobby-pill').forEach(el=>addTilt(el));
+addTilt(document.getElementById('music-player'), { max:6, lift:-4, scale:1.02 });
+
+/* ─────────── SCROLL PROGRESS BAR ─────────── */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const scrolled = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, { passive:true });
+
+/* ─────────── HERO: ORB PARALLAX + AVATAR TILT ─────────── */
+const heroEl = document.querySelector('.hero');
+const orbLayers = [
+  { el: document.getElementById('orbP1'), depth: 12 },
+  { el: document.getElementById('orbP2'), depth: 20 },
+  { el: document.getElementById('orbP3'), depth: 30 },
+];
+const avatarRing = document.getElementById('avatar-ring');
+if(heroEl){
+  heroEl.addEventListener('mousemove', e=>{
+    const rect = heroEl.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    orbLayers.forEach(o=>{ o.el.style.transform = `translate(${px*o.depth}px, ${py*o.depth}px)`; });
+    if(avatarRing){
+      avatarRing.style.transform = `perspective(700px) rotateX(${(-py*10)}deg) rotateY(${px*10}deg) translateZ(20px)`;
+    }
+  });
+  heroEl.addEventListener('mouseleave', ()=>{
+    orbLayers.forEach(o=>{ o.el.style.transform = 'translate(0,0)'; });
+    if(avatarRing) avatarRing.style.transform = '';
+  });
+}
+
+/* ─────────── HERO: SCROLL PARALLAX ─────────── */
+const heroContent = document.getElementById('hero-content');
+window.addEventListener('scroll', ()=>{
+  const y = window.scrollY;
+  if(heroContent && y < window.innerHeight){
+    heroContent.style.transform = `translateY(${y*0.35}px)`;
+    heroContent.style.opacity = String(Math.max(0, 1 - y/(window.innerHeight*0.8)));
+  }
+}, { passive:true });
+
+/* ─────────── MUSIC PLAYER (Web Audio API) ─────────── */
+const bgmAudio   = document.getElementById('bgm-audio');
+const bgmFile     = document.getElementById('bgm-file');
+const bgmToggle   = document.getElementById('bgm-toggle');
+const bgmTitle    = document.getElementById('music-title');
+const musicPlayer = document.getElementById('music-player');
+const musicBars   = document.querySelectorAll('#music-bars span');
+
+let audioCtx, analyser, freqData;
+let audioVolume = 0;      // 0..1 smoothed overall loudness, drives the particles
+let trackReady = false;   // true once a playable source (embedded or picked) is confirmed
+
+bgmAudio.addEventListener('canplaythrough', ()=>{
+  trackReady = true;
+  bgmTitle.textContent = "Shrehit's Theme";
+}, { once:true });
+bgmAudio.addEventListener('error', ()=>{
+  trackReady = false;
+  bgmTitle.textContent = 'Add background music';
+});
+
+function setupAnalyser(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 256;
+  analyser.smoothingTimeConstant = 0.82;
+  const src = audioCtx.createMediaElementSource(bgmAudio);
+  src.connect(analyser);
+  analyser.connect(audioCtx.destination);
+  freqData = new Uint8Array(analyser.frequencyBinCount);
+}
+function playTrack(){
+  setupAnalyser();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  bgmAudio.play();
+  bgmToggle.textContent = '❚❚';
+  bgmToggle.classList.add('playing');
+}
+function pauseTrack(){
+  bgmAudio.pause();
+  bgmToggle.textContent = '♪';
+  bgmToggle.classList.remove('playing');
+}
+
+bgmFile.addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  bgmAudio.src = URL.createObjectURL(file);
+  bgmTitle.textContent = file.name.replace(/\.[^/.]+$/, '');
+  trackReady = true;
+  playTrack();
+});
+
+musicPlayer.addEventListener('click', ()=>{
+  if(!trackReady){ bgmFile.click(); return; }
+  bgmAudio.paused ? playTrack() : pauseTrack();
+});
+
+// Analyse audio each frame: overall volume + 5 frequency bands for the mini bars
+function sampleAudio(){
+  if(!analyser){ audioVolume = 0; musicBars.forEach(b=>b.style.height='3px'); return; }
+  analyser.getByteFrequencyData(freqData);
+  let sum = 0;
+  for(let i=0;i<freqData.length;i++) sum += freqData[i];
+  const target = sum / freqData.length / 255;
+  audioVolume += (target - audioVolume) * 0.15; // smooth
+
+  const bands = musicBars.length;
+  const perBand = Math.floor(freqData.length / bands);
+  musicBars.forEach((bar,i)=>{
+    let bSum = 0;
+    for(let j=i*perBand; j<(i+1)*perBand; j++) bSum += freqData[j];
+    const avg = bSum / perBand;
+    bar.style.height = Math.max(3, (avg/255)*22) + 'px';
+  });
+}
+
+/* ─────────── 3D BACKGROUND (Three.js) ─────────── */
+(function initThree(){
+  const canvas = document.getElementById('starfield');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setSize(innerWidth, innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1000);
+  camera.position.z = 30;
+
+  /* Stars */
+  const starGeo = new THREE.BufferGeometry();
+  const starCount = 2200;
+  const starPositions = new Float32Array(starCount*3);
+  for(let i=0;i<starCount;i++){
+    starPositions[i*3]   = (Math.random()-0.5)*200;
+    starPositions[i*3+1] = (Math.random()-0.5)*200;
+    starPositions[i*3+2] = (Math.random()-0.5)*200;
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions,3));
+  const starMat = new THREE.PointsMaterial({ color:0xfff0d0, sizeAttenuation:true, size:0.35, transparent:true, opacity:0.8 });
+  const starPoints = new THREE.Points(starGeo, starMat);
+  scene.add(starPoints);
+
+  /* Gold dust particles — audio + cursor reactive */
+  const dustCount = 420;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(dustCount*3);
+  const dustBase = new Float32Array(dustCount*3);
+  const dustOffset = new Float32Array(dustCount*3); // spring offset from cursor repel
+  for(let i=0;i<dustCount;i++){
+    dustPos[i*3]   = dustBase[i*3]   = (Math.random()-0.5)*80;
+    dustPos[i*3+1] = dustBase[i*3+1] = (Math.random()-0.5)*80;
+    dustPos[i*3+2] = dustBase[i*3+2] = (Math.random()-0.5)*40;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
+  const dustMat = new THREE.PointsMaterial({ color:0xD4AF6A, size:0.28, transparent:true, opacity:0.55, sizeAttenuation:true });
+  const dust = new THREE.Points(dustGeo, dustMat);
+  scene.add(dust);
+
+  /* Floating wireframe shapes */
+  const shapes = [];
+  const geos = [
+    new THREE.IcosahedronGeometry(1,0),
+    new THREE.OctahedronGeometry(1.2,0),
+    new THREE.TetrahedronGeometry(1,0),
+    new THREE.IcosahedronGeometry(0.7,1),
+  ];
+  const shapeColors = [0xD4AF6A,0x4ECDC4,0xFF6B9D,0xF0D090];
+  for(let i=0;i<14;i++){
+    const geo = geos[Math.floor(Math.random()*geos.length)];
+    const mat = new THREE.MeshBasicMaterial({
+      color: shapeColors[Math.floor(Math.random()*shapeColors.length)],
+      wireframe:true, transparent:true, opacity:0.08+Math.random()*0.1,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set((Math.random()-0.5)*60,(Math.random()-0.5)*60,(Math.random()-0.5)*30-5);
+    mesh.scale.setScalar(0.6+Math.random()*2.2);
+    mesh.userData = {
+      rx:Math.random()*0.003, ry:Math.random()*0.005, rz:Math.random()*0.004,
+      floatSpeed:Math.random()*0.003+0.001, floatAmp:0.5+Math.random(),
+      startX:mesh.position.x, startY:mesh.position.y, startZ:mesh.position.z,
+      t:Math.random()*Math.PI*2, ox:0, oy:0, baseOpacity: mat.opacity,
+    };
+    scene.add(mesh);
+    shapes.push(mesh);
+  }
+
+  /* Galaxy filament lines */
+  const lineMat = new THREE.LineBasicMaterial({ color:0xD4AF6A, transparent:true, opacity:0.04 });
+  for(let i=0;i<18;i++){
+    const sx=(Math.random()-0.5)*100, sy=(Math.random()-0.5)*100, sz=(Math.random()-0.5)*40;
+    const pts=[];
+    for(let j=0;j<5;j++) pts.push(new THREE.Vector3(sx+(Math.random()-0.5)*30, sy+(Math.random()-0.5)*30, sz+(Math.random()-0.5)*10));
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+  }
+
+  // reusable vector for screen-space projection (cursor repel)
+  const _v = new THREE.Vector3();
+  function toScreen(x,y,z){
+    _v.set(x,y,z).project(camera);
+    return { x:(_v.x*0.5+0.5)*innerWidth, y:(-_v.y*0.5+0.5)*innerHeight };
+  }
+
+  const REPEL_R = 160;
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    sampleAudio(); // updates global audioVolume from the music player
+    t += 0.005;
+
+    dust.rotation.y += 0.0003; dust.rotation.x += 0.0001;
+    starMat.opacity = 0.6 + Math.sin(t)*0.2 + audioVolume*0.35;
+    dustMat.opacity = 0.5 + audioVolume*0.4;
+    dustMat.size = 0.28 + audioVolume*0.5;
+
+    // cursor-repel dust points (scatter away from cursor, spring back)
+    const dpos = dustGeo.attributes.position.array;
+    const camMouseX = (mx/innerWidth-0.5)*2, camMouseY = -(my/innerHeight-0.5)*2;
+    for(let i=0;i<dustCount;i++){
+      const ix=i*3, iy=i*3+1, iz=i*3+2;
+      const sp = toScreen(dpos[ix], dpos[iy], dpos[iz]);
+      const dx = sp.x-mx, dy = sp.y-my;
+      const dist = Math.sqrt(dx*dx+dy*dy) || 1;
+      if(dist < REPEL_R){
+        const force = (1-dist/REPEL_R) * 2.2;
+        dustOffset[ix] += (dx/dist)*force*0.06;
+        dustOffset[iy] += -(dy/dist)*force*0.06;
+      }
+      dustOffset[ix]*=0.9; dustOffset[iy]*=0.9; dustOffset[iz]*=0.9;
+      dpos[ix]=dustBase[ix]+dustOffset[ix];
+      dpos[iy]=dustBase[iy]+dustOffset[iy];
+      dpos[iz]=dustBase[iz]+dustOffset[iz];
+    }
+    dustGeo.attributes.position.needsUpdate = true;
+
+    // floating shapes: rotation + float + audio pulse + cursor-repel
+    shapes.forEach(s=>{
+      s.rotation.x += s.userData.rx*(1+audioVolume*1.5);
+      s.rotation.y += s.userData.ry*(1+audioVolume*1.5);
+      s.rotation.z += s.userData.rz*(1+audioVolume*1.5);
+      s.userData.t += s.userData.floatSpeed;
+      const floatY = Math.sin(s.userData.t)*s.userData.floatAmp;
+
+      const sp = toScreen(s.userData.startX, s.userData.startY, s.userData.startZ);
+      const dx = sp.x-mx, dy = sp.y-my;
+      const dist = Math.sqrt(dx*dx+dy*dy) || 1;
+      if(dist < REPEL_R){
+        const force = (1-dist/REPEL_R) * 3.5;
+        s.userData.ox += (dx/dist)*force*0.05;
+        s.userData.oy += -(dy/dist)*force*0.05;
+      }
+      s.userData.ox *= 0.9; s.userData.oy *= 0.9;
+
+      s.position.x = s.userData.startX + s.userData.ox;
+      s.position.y = s.userData.startY + floatY + s.userData.oy;
+      s.material.opacity = s.userData.baseOpacity + audioVolume*0.25;
+    });
+
+    camera.position.x += (camMouseX*3 - camera.position.x)*0.03;
+    camera.position.y += (camMouseY*2 - camera.position.y)*0.03;
+    camera.lookAt(scene.position);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+
+/* ─────────── GLITTER ─────────── */
+const glitter = document.getElementById('glitter-layer');
+const colors = ['#D4AF6A','#F0D090','#FFD700','#4ECDC4','#FF6B9D','#fff'];
+for(let i=0;i<55;i++){
+  const d=document.createElement('div');
+  d.className='glitter-dot';
+  const size=Math.random()*5+2;
+  d.style.cssText=`
+    left:${Math.random()*100}%;
+    width:${size}px; height:${size}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${Math.random()*10+6}s;
+    animation-delay:${Math.random()*10}s;
+    border-radius:${Math.random()>0.5?'50%':'2px'};
+    transform:rotate(${Math.random()*360}deg);
+  `;
+  glitter.appendChild(d);
+}
+
+/* ─────────── FLOATING PARTICLES ─────────── */
+for(let i=0;i<20;i++){
+  const p=document.createElement('div');
+  p.className='float-particle';
+  const size=Math.random()*4+1;
+  p.style.cssText=`
+    left:${Math.random()*100}%;
+    width:${size}px; height:${size}px;
+    background:${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration:${Math.random()*18+10}s;
+    animation-delay:${Math.random()*15}s;
+    opacity:0.6;
+  `;
+  document.body.appendChild(p);
+}
+
+/* ─────────── INTERSECTION OBSERVER ─────────── */
+function observe(el,className='visible'){
+  if(!el)return;
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add(className); io.unobserve(e.target); } });
+  },{threshold:0.15});
+  io.observe(el);
+}
+
+// Labels & Titles
+['lbl-about','lbl-ach','lbl-sub','lbl-hob',
+ 'ttl-about','ttl-ach','ttl-sub','ttl-hob'].forEach(id=>observe(document.getElementById(id)));
+
+// About text
+['p1','p2','p3'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(el){ el.style.transitionDelay=i*0.15+'s'; observe(el); }
+});
+
+// Info cards
+['ic1','ic2','ic3','ic4','ic5','ic6'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(el){ el.style.transitionDelay=i*0.1+'s'; observe(el); }
+});
+
+// Stats + counter
+['st1','st2','st3','st4'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.style.transitionDelay=i*0.12+'s';
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        el.classList.add('visible');
+        const numEl=el.querySelector('.stat-num');
+        const target=+numEl.dataset.target;
+        let current=0;
+        const step=Math.ceil(target/60);
+        const timer=setInterval(()=>{
+          current=Math.min(current+step,target);
+          numEl.textContent=current+(target===100||target===98?'%':'+');
+          if(current>=target){ numEl.textContent=target+(target===100||target===98?'%':'+'); clearInterval(timer); }
+        },20);
+        io.unobserve(el);
+      }
+    });
+  },{threshold:0.3});
+  io.observe(el);
+});
+
+// Achievements
+['ach1','ach2','ach3','ach4','ach5','ach6'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(el){ el.style.transitionDelay=i*0.12+'s'; observe(el); }
+});
+
+// Subject bars
+['sb1','sb2','sb3','sb4','sb5','sb6'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.style.transitionDelay=i*0.1+'s';
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        el.classList.add('visible');
+        const fill=el.querySelector('.bar-fill');
+        setTimeout(()=>{ fill.style.width=fill.dataset.width+'%'; },i*100);
+        io.unobserve(el);
+      }
+    });
+  },{threshold:0.3});
+  io.observe(el);
+});
+
+/* ─────────── RADAR CHART ─────────── */
+(function buildRadar(){
+  const subjects=[
+    {label:'Maths',score:99},{label:'English',score:97},
+    {label:'EVS',score:96},{label:'Hindi',score:95},
+    {label:'GK',score:100},{label:'Computers',score:98}
+  ];
+  const cx=170,cy=170,maxR=110,n=subjects.length;
+  const gridSvg=document.getElementById('radar-grid');
+  const labelSvg=document.getElementById('radar-labels');
+  const dataPoly=document.getElementById('radar-data');
+  const dotsSvg=document.getElementById('radar-dots');
+
+  // grid circles
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const r=maxR*f;
+    const pts=[];
+    for(let i=0;i<n;i++){
+      const a=Math.PI*2*i/n - Math.PI/2;
+      pts.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r].join(','));
+    }
+    const poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    poly.setAttribute('points',pts.join(' '));
+    poly.setAttribute('fill','none');
+    poly.setAttribute('stroke','rgba(212,175,106,0.12)');
+    poly.setAttribute('stroke-width','1');
+    gridSvg.appendChild(poly);
+  });
+
+  // axes
+  for(let i=0;i<n;i++){
+    const a=Math.PI*2*i/n - Math.PI/2;
+    const x2=cx+Math.cos(a)*maxR;
+    const y2=cy+Math.sin(a)*maxR;
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',cx);line.setAttribute('y1',cy);
+    line.setAttribute('x2',x2);line.setAttribute('y2',y2);
+    line.setAttribute('stroke','rgba(212,175,106,0.15)');
+    line.setAttribute('stroke-width','1');
+    gridSvg.appendChild(line);
+
+    // label
+    const lx=cx+Math.cos(a)*(maxR+22);
+    const ly=cy+Math.sin(a)*(maxR+22);
+    const txt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x',lx); txt.setAttribute('y',ly+4);
+    txt.textContent=subjects[i].label;
+    labelSvg.appendChild(txt);
+  }
+
+  // data polygon
+  const pts=subjects.map((s,i)=>{
+    const a=Math.PI*2*i/n - Math.PI/2;
+    const r=maxR*(s.score/100);
+    return [cx+Math.cos(a)*r, cy+Math.sin(a)*r].join(',');
+  });
+  dataPoly.setAttribute('points',pts.join(' '));
+
+  // dots
+  subjects.forEach((s,i)=>{
+    const a=Math.PI*2*i/n - Math.PI/2;
+    const r=maxR*(s.score/100);
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',cx+Math.cos(a)*r);
+    dot.setAttribute('cy',cy+Math.sin(a)*r);
+    dot.setAttribute('r','5');
+    dot.setAttribute('fill','#D4AF6A');
+    dot.setAttribute('stroke','#0B1426');
+    dot.setAttribute('stroke-width','2');
+    dotsSvg.appendChild(dot);
+  });
+
+  // reveal
+  const wrap=document.getElementById('radar-wrap');
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        wrap.style.opacity='1';
+        dataPoly.setAttribute('opacity','0.9');
+        io.unobserve(wrap);
+      }
+    });
+  },{threshold:0.3});
+  io.observe(wrap);
+})();
+
+/* ─────────── HOBBIES ─────────── */
+(function buildHobbies(){
+  const hobbies=[
+    {icon:'📚',label:'Reading Books'},
+    {icon:'⚽',label:'Football'},
+    {icon:'🎨',label:'Painting'},
+    {icon:'♟️',label:'Chess'},
+    {icon:'🎵',label:'Music'},
+    {icon:'🧩',label:'Puzzles & Riddles'},
+    {icon:'🌿',label:'Nature Walks'},
+    {icon:'✍️',label:'Creative Writing'},
+    {icon:'🔭',label:'Star Gazing'},
+    {icon:'🎭',label:'Drama & Theatre'},
+  ];
+  const grid=document.getElementById('hobbies-grid');
+  hobbies.forEach((h,i)=>{
+    const pill=document.createElement('div');
+    pill.className='hobby-pill';
+    pill.innerHTML=`<span class="icon">${h.icon}</span><span>${h.label}</span>`;
+    pill.style.transitionDelay=(i*0.07)+'s';
+    grid.appendChild(pill);
+    observe(pill);
+  });
+})();
+
+/* ─────────── QUOTE ─────────── */
+observe(document.getElementById('q-text'));
+observe(document.getElementById('q-auth'));
+
+/* ─────────── MOUSE CLICK BURST ─────────── */
+document.addEventListener('click',e=>{
+  for(let i=0;i<8;i++){
+    const sp=document.createElement('div');
+    sp.style.cssText=`
+      position:fixed; left:${e.clientX}px; top:${e.clientY}px;
+      width:6px; height:6px; border-radius:50%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      pointer-events:none; z-index:9999;
+      transform:translate(-50%,-50%);
+    `;
+    document.body.appendChild(sp);
+    const angle=Math.random()*360;
+    const dist=30+Math.random()*60;
+    sp.animate([
+      {transform:`translate(-50%,-50%) translate(0,0)`, opacity:1},
+      {transform:`translate(-50%,-50%) translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px)`, opacity:0}
+    ],{duration:600,easing:'ease-out'}).onfinish=()=>sp.remove();
+  }
+});
+</script>
+</body>
+</html>
